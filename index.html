@@ -38,6 +38,9 @@ footer{position:fixed;left:0;right:0;bottom:0;text-align:center;font-size:clamp(
 #logo{left:6.9%;top:2.6%;width:12.9%;aspect-ratio:1;border-radius:50%;background:#f26b0f;border:.3cqw solid #ffd9a0;object-fit:contain;padding:1cqw}
 #spine{left:1%;bottom:4%;width:13%;filter:drop-shadow(0 0 .4cqw #000)}
 #aviso{inset:40% 15% auto;background:#000d;padding:1em;text-align:center;display:none}
+/* celular: sem menu de "copiar imagem" e o dedo deslizando controla a cena */
+#tela,#tela *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none}
+#tela img{pointer-events:none;-webkit-user-drag:none}
 </style></head><body>
 <div id="tela"><main id="palco">
   <img id="extra" src="assets/bg_extra.jpg" alt="">
@@ -126,8 +129,23 @@ function foca(n){
 }
 palco.addEventListener('pointermove',e=>foca(alvo(e)));
 palco.addEventListener('pointerdown',e=>foca(alvo(e)));
-palco.addEventListener('pointerleave',()=>foca(null));
-palco.addEventListener('pointercancel',()=>foca(null));
+// no toque, a animação continua ao levantar o dedo; toque na parede para encerrar
+palco.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch')foca(null)});
+palco.addEventListener('contextmenu',e=>e.preventDefault());
+// o celular só libera o áudio quando o dedo é levantado
+addEventListener('pointerup',()=>{ac=ac||new AudioContext();ac.resume();if(atual==='barbeiro')maquina(true)});
+// celular em pé: levar o dedo até a borda move a cena para o lado
+let dedo=null;
+addEventListener('pointermove',e=>{if(e.pointerType==='touch')dedo=e});
+addEventListener('pointerdown',e=>{if(e.pointerType==='touch')dedo=e});
+['pointerup','pointercancel'].forEach(n=>addEventListener(n,()=>dedo=null));
+(function rola(){
+  if(dedo&&matchMedia('(max-aspect-ratio:7/5)').matches){
+    const x=dedo.clientX/innerWidth,v=x<.08?-6:x>.92?6:0;
+    if(v){tela.scrollLeft+=v;foca(alvo(dedo));}
+  }
+  requestAnimationFrame(rola);
+})();
 
 // ---- animação: redesenha os vídeos a cada quadro ----
 let antes=0;
