@@ -1,0 +1,59 @@
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden}
+body{background:#140a05;color:#f3dfbd;font-family:Georgia,serif}
+#tela{position:fixed;inset:0;overflow:hidden;display:flex;scrollbar-width:none}
+/* sem distorção: a cena fica sempre em 16:9 e as bordas continuam em parede e piso */
+#palco{position:relative;flex:none;margin:auto;width:min(100vw,calc(100vh*16/9));width:min(100vw,calc(100dvh*16/9));aspect-ratio:16/9;container-type:inline-size}
+#extra{left:-27.95%;top:-13.8%;width:155.9%;height:127.6%;max-width:none}
+@media (max-aspect-ratio:7/5){#tela{overflow:auto hidden}#palco{width:calc(100vh*16/9);width:calc(100dvh*16/9)}#extra{display:none}}
+#palco>*{position:absolute}
+#bg{width:100%;height:100%;-webkit-mask:linear-gradient(90deg,#0000,#000 1.2%,#000 98.8%,#0000);mask:linear-gradient(90deg,#0000,#000 1.2%,#000 98.8%,#0000)}
+canvas{pointer-events:none}
+.area{cursor:pointer}
+footer{position:fixed;left:0;right:0;bottom:0;text-align:center;font-size:clamp(11px,1.2vw,14px);padding:2px 0 calc(2px + env(safe-area-inset-bottom));background:#000a;pointer-events:none}
+#menu{inset:0;pointer-events:none}
+#menu a{position:absolute;top:2%;height:6%;pointer-events:auto}
+#corte{position:absolute;left:0;top:8%;width:100%;height:4%;pointer-events:none}
+#linha{position:absolute;top:45%;height:0;border-top:.25cqw dashed #ff8a1f}
+#tesoura{position:absolute;top:100%;width:3cqw;transform:translate(-50%,-25%);filter:drop-shadow(0 0 .3cqw #000)}
+#tesoura svg{width:100%;display:block}
+#tesoura g{transform-origin:20px 18px}
+#tesoura.cortando .l1{animation:abre .16s infinite alternate}
+#tesoura.cortando .l2{animation:abre .16s infinite alternate;animation-direction:alternate-reverse}
+@keyframes abre{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+.paleta{left:70.4%;width:17.8%;height:.7%;background:linear-gradient(#fff,#b9a48c);border-radius:2px;transform-origin:top;animation:aba 2.4s ease-in-out infinite alternate}
+@keyframes aba{from{transform:translateY(-60%) scaleY(.5)}to{transform:translateY(120%) scaleY(1.8)}}
+.vento{left:71%;top:13.6%;width:16%;height:8%;background:repeating-linear-gradient(90deg,transparent 0 9%,#dff6ff44 11%,transparent 13%);-webkit-mask:linear-gradient(#000,transparent);mask:linear-gradient(#000,transparent);animation:sopro 1.2s linear infinite;pointer-events:none}
+@keyframes sopro{from{transform:translateY(-15%);opacity:0}40%{opacity:1}to{transform:translateY(40%);opacity:0}}
+#led{left:88.6%;top:5.5%;width:1.7%;aspect-ratio:1;border-radius:50%;box-shadow:0 0 1.5cqw .6cqw #ff1e00;animation:led 1.4s infinite alternate}
+@keyframes led{to{opacity:.25}}
+#natal{right:.3%;top:1%;width:10%;text-align:center;font:700 2.5cqw/1 'Mountains of Christmas',cursive;color:#fff;text-shadow:0 0 .6cqw #f00,0 .15cqw 0 #900}
+#natal i{display:inline-block;width:.75cqw;height:1cqw;margin:.3cqw .2cqw 0;border-radius:50%;background:#ff2014;box-shadow:0 0 .9cqw .25cqw #ff2014;animation:led .6s infinite alternate}
+#natal i:nth-of-type(even){animation-delay:-.6s}
+#logo{left:6.9%;top:2.6%;width:12.9%;aspect-ratio:1;border-radius:50%;background:#f26b0f;border:.3cqw solid #ffd9a0;object-fit:contain;padding:1cqw}
+#spine{left:1%;bottom:4%;width:13%;filter:drop-shadow(0 0 .4cqw #000)}
+#aviso{inset:40% 15% auto;background:#000d;padding:1em;text-align:center;display:none}
+/* celular: sem menu de "copiar imagem" e o dedo deslizando controla a cena */
+#tela,#tela *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none}
+#tela img{pointer-events:none;-webkit-user-drag:none}
+/* ---- somente celular em pé: menu fixo e setas ---- */
+#barra,.seta{display:none}
+@media (max-aspect-ratio:7/5){
+:root{--barra:calc(46px + env(safe-area-inset-top,0px))}
+#tela{top:var(--barra);overflow:hidden}
+#palco{width:calc((100vh - var(--barra))*16/9);width:calc((100dvh - var(--barra))*16/9)}
+#menu,#corte{display:none}
+#barra{display:flex;position:fixed;top:0;left:0;right:0;height:var(--barra);padding-top:env(safe-area-inset-top,0px);background:#1c0e07;border-bottom:2px solid #f26b0f;z-index:5}
+#barra button{flex:1;background:none;border:0;color:#f3dfbd;font:700 clamp(11px,3.4vw,16px) Georgia,serif;text-transform:uppercase}
+#barra button:first-child{color:#ff8a1f}
+.seta{display:block;position:fixed;top:50%;z-index:5;width:44px;height:56px;border:0;background:#f26b0fcc;color:#fff;font:32px/1 Georgia,serif;transform:translateY(-50%)}
+#esq{left:0;border-radius:0 14px 14px 0}
+#dir{right:0;border-radius:14px 0 0 14px}
+.seta[hidden]{display:none}
+}
+
+/* setas deslizando para os lados */
+#esq{animation:desliza-esq 1s ease-in-out infinite alternate}
+#dir{animation:desliza-dir 1s ease-in-out infinite alternate}
+@keyframes desliza-esq{from{translate:0}to{translate:-10px}}
+@keyframes desliza-dir{from{translate:0}to{translate:10px}}
