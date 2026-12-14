@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cavalheiros Barbershop</title>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden}
+body{background:#140a05;color:#f3dfbd;font-family:Georgia,serif}
+#tela{position:fixed;inset:0;overflow:hidden;display:flex;scrollbar-width:none}
+/* sem distorção: a cena fica sempre em 16:9 e as bordas continuam em parede e piso */
+#palco{position:relative;flex:none;margin:auto;width:min(100vw,calc(100vh*16/9));width:min(100vw,calc(100dvh*16/9));aspect-ratio:16/9;container-type:inline-size}
+#extra{left:-27.95%;top:-13.8%;width:155.9%;height:127.6%;max-width:none}
+@media (max-aspect-ratio:7/5){#tela{overflow:auto hidden}#palco{width:calc(100vh*16/9);width:calc(100dvh*16/9)}#extra{display:none}}
+#palco>*{position:absolute}
+#bg{width:100%;height:100%;-webkit-mask:linear-gradient(90deg,#0000,#000 1.2%,#000 98.8%,#0000);mask:linear-gradient(90deg,#0000,#000 1.2%,#000 98.8%,#0000)}
+canvas{pointer-events:none}
+.area{cursor:pointer}
+footer{position:fixed;left:0;right:0;bottom:0;text-align:center;font-size:clamp(11px,1.2vw,14px);padding:2px 0 calc(2px + env(safe-area-inset-bottom));background:#000a;pointer-events:none}
+#menu{inset:0;pointer-events:none}
+#menu a{position:absolute;top:2%;height:6%;pointer-events:auto}
+#corte{position:absolute;left:0;top:8%;width:100%;height:4%;pointer-events:none}
+#linha{position:absolute;top:45%;height:0;border-top:.25cqw dashed #ff8a1f}
+#tesoura{position:absolute;top:100%;width:3cqw;transform:translate(-50%,-25%);filter:drop-shadow(0 0 .3cqw #000)}
+#tesoura svg{width:100%;display:block}
+#tesoura g{transform-origin:20px 18px}
+#tesoura.cortando .l1{animation:abre .16s infinite alternate}
+#tesoura.cortando .l2{animation:abre .16s infinite alternate;animation-direction:alternate-reverse}
+@keyframes abre{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+.paleta{left:70.4%;width:17.8%;height:.7%;background:linear-gradient(#fff,#b9a48c);border-radius:2px;transform-origin:top;animation:aba 2.4s ease-in-out infinite alternate}
+@keyframes aba{from{transform:translateY(-60%) scaleY(.5)}to{transform:translateY(120%) scaleY(1.8)}}
+.vento{left:71%;top:13.6%;width:16%;height:8%;background:repeating-linear-gradient(90deg,transparent 0 9%,#dff6ff44 11%,transparent 13%);-webkit-mask:linear-gradient(#000,transparent);mask:linear-gradient(#000,transparent);animation:sopro 1.2s linear infinite;pointer-events:none}
+@keyframes sopro{from{transform:translateY(-15%);opacity:0}40%{opacity:1}to{transform:translateY(40%);opacity:0}}
+#led{left:88.6%;top:5.5%;width:1.7%;aspect-ratio:1;border-radius:50%;box-shadow:0 0 1.5cqw .6cqw #ff1e00;animation:led 1.4s infinite alternate}
+@keyframes led{to{opacity:.25}}
+#natal{right:.3%;top:1%;width:10%;text-align:center;font:700 2.5cqw/1 'Mountains of Christmas',cursive;color:#fff;text-shadow:0 0 .6cqw #f00,0 .15cqw 0 #900}
+#natal i{display:inline-block;width:.75cqw;height:1cqw;margin:.3cqw .2cqw 0;border-radius:50%;background:#ff2014;box-shadow:0 0 .9cqw .25cqw #ff2014;animation:led .6s infinite alternate}
+#natal i:nth-of-type(even){animation-delay:-.6s}
+#logo{left:6.9%;top:2.6%;width:12.9%;aspect-ratio:1;border-radius:50%;background:#f26b0f;border:.3cqw solid #ffd9a0;object-fit:contain;padding:1cqw}
+#spine{left:1%;bottom:4%;width:13%;filter:drop-shadow(0 0 .4cqw #000)}
+#aviso{inset:40% 15% auto;background:#000d;padding:1em;text-align:center;display:none}
+</style></head><body>
+<div id="tela"><main id="palco">
+  <img id="extra" src="assets/bg_extra.jpg" alt="">
+  <img id="bg" src="assets/bg.jpg" alt="Interior da barbearia Cavalheiros">
+  <img id="logo" src="assets/logo.png" alt="Logo" onerror="this.remove()">
+  <div class="vento"></div><div class="paleta" style="top:11.4%"></div><div class="paleta" style="top:12.5%;animation-delay:-.4s"></div><div id="led"></div>
+  <div id="natal">Feliz<br>Natal<br><i></i><i></i><i></i><i></i><i></i></div>
+  <canvas data-n="freezer" data-r="1126,257,1824,1026"></canvas>
+  <canvas data-n="barbeiro" data-r="265,84,2401,1351"></canvas>
+  <canvas data-n="cliente" data-r="-24,275,2137,1202"></canvas>
+  <nav id="menu">
+    <a href="#home" style="left:23%;width:6.6%" aria-label="Home"></a><a href="#galeria" style="left:32.5%;width:8%" aria-label="Galeria"></a>
+    <a href="#precos" style="left:43.5%;width:7%" aria-label="Preços"></a><a href="#quem-somos" style="left:53.5%;width:11.5%" aria-label="Quem somos"></a>
+  </nav>
+  <div id="corte"><div id="linha"></div><div id="tesoura"><svg viewBox="0 0 40 40" fill="none" stroke="#e8b44a" stroke-width="3.2" stroke-linecap="round">
+<g class="l1"><path d="M10 3 L27 29"/><circle cx="30" cy="34" r="4.5"/></g><g class="l2"><path d="M30 3 L13 29"/><circle cx="10" cy="34" r="4.5"/></g></svg></div></div>
+  <!-- Troque pelo número e perfil reais -->
+  <a class="area" href="https://wa.me/5521000000000" target="_blank" aria-label="WhatsApp" style="left:87.8%;top:89%;width:4.5%;height:8%"></a>
+  <a class="area" href="https://instagram.com/" target="_blank" aria-label="Instagram" style="left:93.7%;top:89%;width:4.5%;height:8%"></a>
+  <img id="spine" src="assets/spine.png" alt="Spine DLRA">
+  <div id="aviso">Abra pelo arquivo <b>iniciar.bat</b> (ou pelo Live Server). Direto do disco o navegador bloqueia o chroma key.</div>
+</main></div>
+<footer>Todos os Direitos Reservados</footer>
+<script>
+const palco=document.getElementById('palco'),cenas={};
+if(location.protocol==='file:')document.getElementById('aviso').style.display='block';
+
+// centraliza o cliente quando a cena é mais larga que a tela
+const tela=document.getElementById('tela');
+const centraliza=()=>tela.scrollLeft=palco.clientWidth*.46-tela.clientWidth/2;
+addEventListener('resize',centraliza);centraliza();
+
+// ---- vídeos com chroma key ----
+document.querySelectorAll('canvas').forEach(c=>{
+  const [x,y,w,h]=c.dataset.r.split(',').map(Number),n=c.dataset.n;
+  Object.assign(c.style,{left:x/25.76+'%',top:y/14.49+'%',width:w/25.76+'%',height:h/14.49+'%'});
+  c.width=960;c.height=540;
+  const g=c.getContext('2d',{willReadFrequently:true}),v=document.createElement('video');
+  v.muted=v.playsInline=true;v.preload='auto';
+  fetch(`assets/${n}.mp4`).then(r=>r.blob()).then(b=>v.src=URL.createObjectURL(b));
+  const s=cenas[n]={v,ativo:false,t:-1,mascara:new Uint8Array(960*540)};
+  v.loop=n==='cliente'; // levanta e abaixa a mão enquanto o mouse estiver nele
+  s.desenha=()=>{
+    if(v.readyState<2||v.currentTime===s.t)return;
+    s.t=v.currentTime;g.drawImage(v,0,0,960,540);
+    const q=g.getImageData(0,0,960,540),d=q.data;
+    for(let i=0;i<d.length;i+=4){
+      const m=Math.max(d[i],d[i+2]),verde=d[i+1]-m;
+      if(verde>15){d[i+3]=Math.max(0,Math.min(255,(70-verde)*4.6));d[i+1]=m+8;}
+    }
+    for(let i=3,p=0;i<d.length;i+=4,p++)if(d[i]>128)s.mascara[p]=1;
+    g.putImageData(q,0,0);
+  };
+  v.onloadeddata=()=>s.desenha();
+});
+
+// ---- som da máquina (mp3, ou zumbido sintetizado se faltar) ----
+const mp3=new Audio('assets/machine_sound.mp3');mp3.loop=true;
+let ac,zum,semMp3=false;mp3.onerror=()=>semMp3=true;
+addEventListener('pointerdown',()=>{ac=ac||new AudioContext();ac.resume()});
+function maquina(liga){
+  if(!semMp3){liga?mp3.play().catch(()=>{}):(mp3.pause(),mp3.currentTime=0);return}
+  if(liga&&ac&&!zum){zum=ac.createOscillator();const vol=ac.createGain();zum.type='sawtooth';zum.frequency.value=115;vol.gain.value=.05;zum.connect(vol).connect(ac.destination);zum.start()}
+  if(!liga&&zum){zum.stop();zum=null}
+}
+function ativa(n,sim){
+  const s=cenas[n];if(s.ativo===sim)return;s.ativo=sim;
+  if(sim)s.v.play().catch(()=>{});else s.v.pause();
+  if(n==='barbeiro')maquina(sim);
+}
+// o mouse só reage sobre o desenho do personagem, não em um retângulo
+const telas=[...document.querySelectorAll('canvas')].reverse(); // da frente para o fundo
+let atual=null;
+function alvo(e){
+  for(const c of telas){
+    const r=c.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*960),y=Math.floor((e.clientY-r.top)/r.height*540);
+    if(x>=0&&y>=0&&x<960&&y<540&&cenas[c.dataset.n].mascara[y*960+x])return c.dataset.n;
+  }
+  return null;
+}
+function foca(n){
+  if(n===atual)return;
+  if(atual)ativa(atual,false);
+  if(n)ativa(n,true);
+  atual=n;palco.style.cursor=n?'pointer':'';
+}
+palco.addEventListener('pointermove',e=>foca(alvo(e)));
+palco.addEventListener('pointerdown',e=>foca(alvo(e)));
+palco.addEventListener('pointerleave',()=>foca(null));
+palco.addEventListener('pointercancel',()=>foca(null));
+
+// ---- animação: redesenha os vídeos a cada quadro ----
+let antes=0;
+(function quadro(t){
+   
+  for(const s of Object.values(cenas)){
+    // ao tirar o mouse, o movimento volta de trás para frente
+    if(s.ativo)s.ult=t;
+    else if(s.v.currentTime>0&&!s.v.seeking){s.v.currentTime=Math.max(0,s.v.currentTime-Math.min((t-s.ult)/1000||0,.4)*2);s.ult=t;}
+    s.desenha();
+  }
+  requestAnimationFrame(quadro);
+})(0);
+
+// ---- menu: a tesoura corta até o próximo item ----
+const itens=[...document.querySelectorAll('#menu a')],tes=document.getElementById('tesoura'),linha=document.getElementById('linha');
+const centro=a=>parseFloat(a.style.left)+parseFloat(a.style.width)/2;
+let pos=centro(itens[0]),anim;
+tes.style.left=pos+'%';
+function cortar(a){
+  cancelAnimationFrame(anim);
+  const de=pos,para=centro(a),ini=performance.now();
+  tes.classList.add('cortando');
+  (function f(t){
+    const k=Math.max(0,Math.min(1,(t-ini)/600));pos=de+(para-de)*k;
+    tes.style.left=pos+'%';linha.style.left=Math.min(de,pos)+'%';linha.style.width=Math.abs(pos-de)+'%';
+    if(k<1)anim=requestAnimationFrame(f);else tes.classList.remove('cortando');
+  })(ini);
+}
+itens.forEach(a=>{a.onpointerenter=a.onfocus=()=>cortar(a)});
+</script></body></html>
